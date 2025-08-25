@@ -1,3 +1,5 @@
 packages:
-  - "apps-v0/*"
-  - "packages/*"
+  - apps-v0/*
+  - packages/*
+
+nodeLinker: hoisted

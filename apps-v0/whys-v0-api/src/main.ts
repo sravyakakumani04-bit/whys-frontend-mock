@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(5000);
-  console.log(`API running at http://localhost:5000`);
+  await app.listen(5001);
+  console.log(`API running at http://localhost:5001`);
 }
 bootstrap();
