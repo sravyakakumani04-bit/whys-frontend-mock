@@ -1,19 +1,19 @@
-// src/navigation/types.ts
+
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+export type AuthStackParamList = {
+  SignIn: undefined;
+  SignUp: undefined;
+};
 
-export type TabParamList = {
-  Record: undefined;
-  History: undefined;
-  
+export type AppStackParamList = {
+  Home: undefined;
+
+  Detail: { name: string; uri: string }; // file pressed
 };
 
 export type RootStackParamList = {
-  Splash: undefined;
-  Tabs: NavigatorScreenParams<TabParamList>;
-  Home: undefined;
-  Detail :{
-    name: string;   // display title
-    uri: string;    // file://... path to the recording
-  };
+  Splash: undefined;  // 👈 new splash
+  App: NavigatorScreenParams<AppStackParamList>;
+  Auth: NavigatorScreenParams<AuthStackParamList>;
 };

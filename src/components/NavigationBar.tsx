@@ -18,6 +18,12 @@ import * as FileSystem from 'expo-file-system';
 import { s, vs } from '../theme/layout';
 import { colors } from '../theme/colors';
 import RecordingOverlay from './RecordingOverlay';
+import axios from 'axios';
+import Constants from 'expo-constants';
+
+// const API = Constants.expoConfig?.extra?.apiUrl!;
+//const API = "http://192.168.1.251:5000"
+const API= "http://192.168.186.141:5001"
 
 type Props = {
   onLeftPress?: () => void;
@@ -237,18 +243,57 @@ export default function NavBar({
     }
   };
 
-  /**
- * sanitizeFileName
- * ----------------
- * Turn any user-provided text into a filesystem-friendly base name.
- *
- * Steps:
- * 1) Strip any character that is NOT a letter, digit, underscore, space, or hyphen.
- * 2) Trim leading/trailing spaces.
- * 3) Replace any run of spaces with a single underscore.
- * 4) If nothing remains, fall back to "recording_<timestamp>" so the name is never empty.
- */
+  const uploadToBackend = async (uri: string, fileName: string, userId = "162df5bd-93fc-4081-9404-6258b665d16b") => {
+  try {
+    console.log("=== Upload start ===");
+    console.log("File URI:", uri);
 
+    // Check file exists locally
+    const info = await FileSystem.getInfoAsync(uri);
+    console.log("File info:", info);
+    if (!info.exists) throw new Error(`File not found: ${uri}`);
+
+    // Step 1: presign
+    console.log("Calling /uploads/init …");
+    const presignResp = await axios.post(`${API}/uploads/init`, {
+      userId,
+      contentType: "audio/m4a",
+      durationMs: 1234,
+    });
+    console.log("Presign response:", presignResp.data);
+
+    const { uploadUrl, key, contentType = "audio/m4a", method = "PUT" } = presignResp.data;
+    if (!uploadUrl) throw new Error("Presign did not return uploadUrl");
+
+    // Step 2: upload to S3
+    console.log("Uploading to S3 …");
+    const putRes = await FileSystem.uploadAsync(uploadUrl, uri, {
+      httpMethod: method,
+      headers: { "Content-Type": contentType },
+      uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    });
+    console.log("S3 response:", putRes);
+
+    if (![200, 201, 204].includes(putRes.status)) {
+      throw new Error(`S3 PUT failed ${putRes.status}: ${putRes.body?.slice(0, 200)}`);
+    }
+
+    // Step 3: confirm
+    console.log("Calling /uploads/confirm …");
+    const confirmResp = await axios.post(`${API}/uploads/complete`, {
+      userId,
+      key,
+      sizeBytes: info.size,
+    });
+    console.log("Confirm response:", confirmResp.data);
+
+    console.log("✅ Upload + confirmation complete");
+    return confirmResp.data;
+  } catch (err: any) {
+    console.error("❌ Upload failed:", err?.message ?? err, err?.response?.data);
+    throw err;
+  }
+};
   // ---- Save As flow ----
   const sanitizeFileName = (raw: string) => {
     const cleaned = raw.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
@@ -307,6 +352,7 @@ export default function NavBar({
       setPendingTempUri(null);
 
       console.log('Recording saved to:', dest);
+      await uploadToBackend(dest, base);
       onRecordingComplete?.(dest);
     } catch (e) {
       console.error('Save failed:', e);

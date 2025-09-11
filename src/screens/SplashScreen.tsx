@@ -16,7 +16,7 @@ import { colors } from '../theme/colors';
 import { s, vs } from '../theme/layout';
 import { GradientButton } from '../components/GradientButton';
 
-type Nav = NativeStackNavigationProp<RootStackParamList>;//all 
+type Nav = NativeStackNavigationProp<RootStackParamList, 'Splash'>;//all 
 
 export default function SplashScreen() {
   const navigation = useNavigation<Nav>();  
@@ -96,14 +96,12 @@ export default function SplashScreen() {
         <GradientButton
           title="Sign Up"
           style={styles.btnStretch}
-          onPress={() => {
-            // TODO: go to Signup screen (e.g., navigation.navigate('Auth', { screen: 'Signup' }))
-          }}
+          onPress={() => navigation.navigate('Auth', { screen: 'SignUp' })}
         />
         <GradientButton
           title="Sign In"
           style={styles.btnStretch}
-          onPress={() => navigation.navigate('Home')}
+          onPress={() => navigation.navigate( 'Auth', { screen: 'SignIn' } )}
         />
       </Animated.View>
     </View>

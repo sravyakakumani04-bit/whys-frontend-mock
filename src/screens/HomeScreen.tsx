@@ -9,7 +9,8 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Conversation from '../components/Conversation';
 import type { RootStackParamList } from '../navigation/types';
-type Nav = NativeStackNavigationProp<RootStackParamList>
+import type { AppStackParamList } from '../navigation/types';
+type Nav = NativeStackNavigationProp<AppStackParamList>
 
 export default function HomeScreen() {
   const navigation = useNavigation<Nav>(); 
@@ -99,3 +100,4 @@ const styles = StyleSheet.create({
   // ✅ readable on dark bg
   line: { color: colors.textPrimary, fontSize: 16, marginBottom: vs(8) },
 });
+
